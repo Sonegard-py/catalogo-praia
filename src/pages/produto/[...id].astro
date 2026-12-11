@@ -52,69 +52,52 @@ const jsonLd = {
 
   <div class="container">
     <nav aria-label="Você está em" class="trilha">
-      <a href={url()}>Início</a> <span aria-hidden="true">›</span>
-      <a href={url(`esporte/${esporte}/`)}>{infoEsporte.nome}</a> <span aria-hidden="true">›</span>
-      <span aria-current="page">{nome}</span>
+      <a href={url()}>Início</a><span aria-hidden="true">/</span><a href={url(`esporte/${esporte}/`)}>{infoEsporte.nome}</a>
     </nav>
 
     <article class="produto">
       <div class="galeria">
-        {fotos[0] && <Image src={fotos[0]} alt={`Imagem ilustrativa: ${nome}`} width={800} height={600} loading="eager" />}
+        {fotos[0] && <Image src={fotos[0]} alt={`Imagem ilustrativa: ${nome}`} width={900} height={675} loading="eager" />}
       </div>
 
-      <div class="compra">
-        <p class="categoria">{infoEsporte.nome} · {categoria}</p>
+      <div class="info">
+        <p class="categoria">{categoria}</p>
         <h1>{nome}</h1>
+        <p class="preco valor">{formatarPreco(preco)}</p>
         <p class="resumo">{resumo}</p>
 
-        <div class="caixa-preco">
-          <p class="preco valor">{formatarPreco(preco)}</p>
-          {disponivel
-            ? <p class="estoque ok"><Icone nome="check" tamanho={18} /> Disponível para pedido</p>
-            : <p class="estoque off">Indisponível no momento</p>}
+        {disponivel ? (
+          <a class="botao botao-primario cta" href={linkCompra} target="_blank" rel="noopener noreferrer">
+            <Icone nome="whatsapp" /> Comprar pelo WhatsApp
+          </a>
+        ) : (
+          <>
+            <p class="esgotado">Esgotado no momento</p>
+            <a class="botao botao-contorno cta" href={linkWhatsapp(`Olá! Quero ser avisado quando o produto ${nome} voltar.`)} target="_blank" rel="noopener noreferrer">Avise-me quando chegar</a>
+          </>
+        )}
+        <p class="ajuda">Você combina tamanho, frete e pagamento direto com a loja.</p>
 
-          {disponivel ? (
-            <a class="botao botao-whatsapp cta" href={linkCompra} target="_blank" rel="noopener noreferrer">
-              <Icone nome="whatsapp" tamanho={22} /> Comprar pelo WhatsApp
-            </a>
-          ) : (
-            <a class="botao botao-primario cta" href={linkWhatsapp(`Olá! Quero ser avisado quando o produto ${nome} voltar.`)} target="_blank" rel="noopener noreferrer">
-              Avise-me quando chegar
-            </a>
-          )}
-          <p class="ajuda">Você fala direto com a loja: confirma tamanho, prazo, frete e forma de pagamento antes de fechar.</p>
-        </div>
-
-        <ol class="passos" aria-label="Como funciona">
-          <li><strong>1.</strong> Toque em “Comprar pelo WhatsApp”</li>
-          <li><strong>2.</strong> Tire dúvidas e combine entrega</li>
-          <li><strong>3.</strong> Pague e receba seu equipamento</li>
-        </ol>
+        <details class="bloco" open>
+          <summary>Descrição</summary>
+          <div class="texto"><Content /></div>
+        </details>
+        {caracteristicas.length > 0 && (
+          <details class="bloco">
+            <summary>Características</summary>
+            <ul class="lista">{caracteristicas.map((c) => <li>{c}</li>)}</ul>
+          </details>
+        )}
+        <details class="bloco">
+          <summary>Como comprar</summary>
+          <p class="texto">Toque no botão, confirme disponibilidade e entrega com a loja e finalize o pagamento na conversa.</p>
+        </details>
       </div>
     </article>
 
-    <section class="detalhes">
-      <div>
-        <h2>Descrição</h2>
-        <div class="texto"><Content /></div>
-      </div>
-      {caracteristicas.length > 0 && (
-        <div>
-          <h2>Características</h2>
-          <table class="tabela">
-            <tbody>
-              <tr><th scope="row">Esporte</th><td>{infoEsporte.nome}</td></tr>
-              <tr><th scope="row">Categoria</th><td>{categoria}</td></tr>
-              {caracteristicas.map((c) => <tr><td colspan="2">{c}</td></tr>)}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </section>
-
     {relacionados.length > 0 && (
       <section class="secao">
-        <div class="secao-titulo"><h2>Combina com</h2><a href={url(`esporte/${esporte}/`)}>Ver tudo de {infoEsporte.nome}</a></div>
+        <div class="secao-titulo"><h2>Você também pode gostar</h2><a class="link-seta" href={url(`esporte/${esporte}/`)}>Ver {infoEsporte.nome}</a></div>
         <GradeProdutos produtos={relacionados} />
       </section>
     )}
@@ -122,43 +105,33 @@ const jsonLd = {
 
   {disponivel && (
     <div class="barra-fixa">
-      <div>
-        <p class="barra-nome">{nome}</p>
-        <p class="preco">{formatarPreco(preco)}</p>
-      </div>
-      <a class="botao botao-whatsapp" href={linkCompra} target="_blank" rel="noopener noreferrer"><Icone nome="whatsapp" /> Comprar</a>
+      <p class="preco">{formatarPreco(preco)}</p>
+      <a class="botao botao-primario" href={linkCompra} target="_blank" rel="noopener noreferrer"><Icone nome="whatsapp" /> Comprar</a>
     </div>
   )}
 </Base>
 
 <style>
-  .trilha span[aria-hidden] { margin: 0 .35rem; }
-  .trilha { font-size: .9rem; color: var(--cor-texto-suave); padding: 1rem 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .produto { display: grid; gap: 1.5rem; }
-  @media (min-width: 52rem) { .produto { grid-template-columns: 1.15fr 1fr; gap: 3rem; } }
-  .galeria :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--raio); border: 1px solid var(--cor-borda); }
-  .categoria { margin: 0; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--cor-texto-suave); font-weight: 600; }
-  h1 { margin: .35rem 0 .5rem; font-size: clamp(1.5rem, 3vw, 2rem); }
-  .resumo { margin: 0 0 1.25rem; color: var(--cor-texto-suave); }
-  .caixa-preco { border: 1px solid var(--cor-borda); border-radius: var(--raio); padding: 1.25rem; display: grid; gap: .75rem; }
-  .valor { margin: 0; font-size: 2rem; }
-  .estoque { margin: 0; display: flex; gap: .35rem; align-items: center; font-weight: 600; font-size: .95rem; }
-  .estoque.ok { color: var(--cor-whatsapp); }
-  .estoque.off { color: var(--cor-erro); }
-  .cta { width: 100%; font-size: 1.05rem; min-height: 54px; }
-  .ajuda { margin: 0; font-size: .875rem; color: var(--cor-texto-suave); }
-  .passos { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; gap: .5rem; font-size: .95rem; color: var(--cor-texto-suave); }
-  .passos strong { color: var(--cor-primaria); }
-  .detalhes { display: grid; gap: 2rem; margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--cor-borda); }
-  @media (min-width: 52rem) { .detalhes { grid-template-columns: 1.15fr 1fr; gap: 3rem; } }
-  .detalhes h2 { font-size: 1.25rem; margin-top: 0; }
-  .texto { color: var(--cor-texto); max-width: 65ch; }
-  .tabela { width: 100%; border-collapse: collapse; font-size: .95rem; }
-  .tabela th, .tabela td { text-align: left; padding: .6rem .75rem; border-bottom: 1px solid var(--cor-borda); }
-  .tabela th { width: 40%; color: var(--cor-texto-suave); font-weight: 600; }
-  .tabela tr:nth-child(odd) { background: var(--cor-fundo-suave); }
-  .barra-fixa { position: sticky; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .6rem 1rem; background: #fff; box-shadow: 0 -4px 16px rgb(16 24 40 / 10%); margin-top: 2rem; }
-  .barra-fixa p { margin: 0; }
-  .barra-nome { font-size: .85rem; color: var(--cor-texto-suave); max-width: 50vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .produto { display: grid; gap: 2rem; padding-top: 1.5rem; }
+  @media (min-width: 52rem) { .produto { grid-template-columns: 1.3fr 1fr; gap: 4rem; align-items: start; } .info { position: sticky; top: 96px; } }
+  .galeria :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 24px; }
+  .categoria { margin: 0 0 .5rem; font-size: .85rem; color: var(--cor-texto-suave); }
+  h1 { margin: 0 0 .75rem; font-size: clamp(1.75rem, 3.5vw, 2.5rem); letter-spacing: -0.03em; }
+  .valor { margin: 0 0 1.25rem; font-size: 1.35rem; }
+  .resumo { margin: 0 0 2rem; color: var(--cor-texto-suave); }
+  .cta { width: 100%; min-height: 54px; }
+  .esgotado { margin: 0 0 .75rem; color: var(--cor-erro); font-size: .95rem; }
+  .ajuda { margin: .75rem 0 2.5rem; font-size: .85rem; color: var(--cor-texto-suave); text-align: center; }
+  .bloco { border-top: 1px solid var(--cor-borda); }
+  .bloco:last-of-type { border-bottom: 1px solid var(--cor-borda); }
+  .bloco summary { list-style: none; display: flex; justify-content: space-between; padding: 1.1rem 0; cursor: pointer; font-weight: 500; }
+  .bloco summary::-webkit-details-marker { display: none; }
+  .bloco summary::after { content: '+'; font-weight: 300; font-size: 1.25rem; line-height: 1; }
+  .bloco[open] summary::after { content: '−'; }
+  .texto { color: var(--cor-texto-suave); margin: 0 0 1.25rem; }
+  .texto :global(p) { margin: 0; }
+  .lista { margin: 0 0 1.25rem; padding-left: 1.1rem; color: var(--cor-texto-suave); display: grid; gap: .35rem; }
+  .barra-fixa { position: sticky; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem 1.25rem; background: rgb(255 255 255 / 95%); backdrop-filter: blur(10px); border-top: 1px solid var(--cor-borda); }
+  .barra-fixa p { margin: 0; font-weight: 500; }
   @media (min-width: 52rem) { .barra-fixa { display: none; } }
 </style>

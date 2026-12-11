@@ -3,125 +3,119 @@
 // Sem JavaScript, todos os produtos aparecem; os filtros só refinam.
 import type { CollectionEntry } from 'astro:content';
 import GradeProdutos from './GradeProdutos.astro';
-import Icone from './Icone.astro';
 import { formatarPreco } from '../lib/util';
 
 interface Props { produtos: CollectionEntry<'produtos'>[]; comBusca?: boolean }
 const { produtos, comBusca = false } = Astro.props;
 const categorias = [...new Set(produtos.map((p) => p.data.categoria))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 const faixas = [
-  { id: 'ate-100', rotulo: `Até ${formatarPreco(100)}`, min: 0, max: 100 },
-  { id: '100-500', rotulo: `${formatarPreco(100)} a ${formatarPreco(500)}`, min: 100, max: 500 },
-  { id: '500-1500', rotulo: `${formatarPreco(500)} a ${formatarPreco(1500)}`, min: 500, max: 1500 },
-  { id: 'acima-1500', rotulo: `Acima de ${formatarPreco(1500)}`, min: 1500, max: Infinity },
-].filter((f) => produtos.some((p) => p.data.preco >= f.min && p.data.preco < f.max));
+  { id: '0-100', rotulo: `Até ${formatarPreco(100)}` },
+  { id: '100-500', rotulo: `${formatarPreco(100)} a ${formatarPreco(500)}` },
+  { id: '500-1500', rotulo: `${formatarPreco(500)} a ${formatarPreco(1500)}` },
+  { id: '1500-', rotulo: `Acima de ${formatarPreco(1500)}` },
+].filter((f) => {
+  const [min, max] = f.id.split('-').map((n) => (n === '' ? Infinity : Number(n)));
+  return produtos.some((p) => p.data.preco >= min && p.data.preco < max);
+});
 ---
 
-<div class="vitrine" data-vitrine data-busca={comBusca ? '1' : undefined}>
-  <details class="filtros" open>
-    <summary><Icone nome="filtro" /> Filtrar</summary>
-    <form class="filtros-form" data-filtros>
-      {categorias.length > 1 && (
-        <fieldset>
-          <legend>Categoria</legend>
-          {categorias.map((c) => (
-            <label class="opcao"><input type="checkbox" name="categoria" value={c} /> {c}</label>
-          ))}
-        </fieldset>
-      )}
+<div data-vitrine data-busca={comBusca ? '1' : undefined}>
+  <div class="barra">
+    {categorias.length > 1 ? (
+      <div class="chips" role="group" aria-label="Categoria">
+        <button type="button" class="chip" aria-pressed="true" data-cat="">Tudo</button>
+        {categorias.map((c) => <button type="button" class="chip" aria-pressed="false" data-cat={c}>{c}</button>)}
+      </div>
+    ) : <div />}
+    <div class="selects">
       {faixas.length > 1 && (
-        <fieldset>
-          <legend>Preço</legend>
-          {faixas.map((f) => (
-            <label class="opcao"><input type="checkbox" name="faixa" value={f.id} data-min={f.min} data-max={f.max === Infinity ? '' : f.max} /> {f.rotulo}</label>
-          ))}
-        </fieldset>
+        <label><span class="sr-only">Faixa de preço</span>
+          <select data-faixa>
+            <option value="">Qualquer preço</option>
+            {faixas.map((f) => <option value={f.id}>{f.rotulo}</option>)}
+          </select>
+        </label>
       )}
-      <button type="reset" class="limpar">Limpar filtros</button>
-    </form>
-  </details>
-
-  <div class="resultado">
-    <div class="barra">
-      <p class="contagem" aria-live="polite"><span data-contagem>{produtos.length}</span> <span data-rotulo>{produtos.length === 1 ? "produto" : "produtos"}</span></p>
-      <label class="ordem">Ordenar por
+      <label><span class="sr-only">Ordenar por</span>
         <select data-ordem>
-          <option value="relevancia">Mais relevantes</option>
+          <option value="relevancia">Relevância</option>
           <option value="menor">Menor preço</option>
           <option value="maior">Maior preço</option>
-          <option value="nome">Nome (A–Z)</option>
+          <option value="nome">A–Z</option>
         </select>
       </label>
     </div>
-    <GradeProdutos produtos={produtos} id="grade-vitrine" />
-    <p class="vazio" data-vazio hidden>Nenhum produto com esses filtros. <button type="button" data-limpar>Limpar filtros</button></p>
   </div>
+  <p class="contagem" aria-live="polite"><span data-contagem>{produtos.length}</span> <span data-rotulo>{produtos.length === 1 ? 'produto' : 'produtos'}</span></p>
+  <GradeProdutos produtos={produtos} id="grade-vitrine" />
+  <p class="vazio" data-vazio hidden>Nada por aqui com esses filtros. <button type="button" data-limpar>Limpar filtros</button></p>
 </div>
 
 <script>
   const normalizar = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
   document.querySelectorAll<HTMLElement>('[data-vitrine]').forEach((vitrine) => {
-    const form = vitrine.querySelector<HTMLFormElement>('[data-filtros]')!;
-    const ordem = vitrine.querySelector<HTMLSelectElement>('[data-ordem]')!;
     const grade = vitrine.querySelector<HTMLUListElement>('#grade-vitrine');
-    const contagem = vitrine.querySelector('[data-contagem]')!;
-    const vazio = vitrine.querySelector<HTMLElement>('[data-vazio]')!;
     if (!grade) return;
+    const chips = [...vitrine.querySelectorAll<HTMLButtonElement>('[data-cat]')];
+    const faixa = vitrine.querySelector<HTMLSelectElement>('[data-faixa]');
+    const ordem = vitrine.querySelector<HTMLSelectElement>('[data-ordem]')!;
+    const vazio = vitrine.querySelector<HTMLElement>('[data-vazio]')!;
     const itens = [...grade.children] as HTMLLIElement[];
     itens.forEach((li, i) => (li.dataset.pos = String(i)));
     const params = new URLSearchParams(location.search);
     const termo = vitrine.dataset.busca ? normalizar(params.get('q') ?? '') : '';
     if (params.get('ordem')) ordem.value = params.get('ordem')!;
+    let categoria = '';
+    const dados = (li: HTMLLIElement) => li.querySelector<HTMLElement>('[data-preco]')!.dataset;
 
     const aplicar = () => {
-      const cats = new FormData(form).getAll('categoria') as string[];
-      const faixas = [...form.querySelectorAll<HTMLInputElement>('input[name=faixa]:checked')];
+      const [min, max] = (faixa?.value || '0-').split('-').map((n) => (n === '' ? Infinity : Number(n)));
       let visiveis = 0;
       for (const li of itens) {
-        const c = li.querySelector<HTMLElement>('[data-preco]')!;
-        const preco = Number(c.dataset.preco);
-        const okCat = !cats.length || cats.includes(c.dataset.categoria!);
-        const okPreco = !faixas.length || faixas.some((f) => preco >= Number(f.dataset.min) && (f.dataset.max === '' || preco < Number(f.dataset.max)));
-        const okBusca = !termo || termo.split(/\s+/).every((t) => normalizar(`${c.dataset.nome} ${c.dataset.categoria} ${li.dataset.esporte ?? ''}`).includes(t));
-        li.hidden = !(okCat && okPreco && okBusca);
-        if (!li.hidden) visiveis++;
+        const d = dados(li);
+        const preco = Number(d.preco);
+        const ok = (!categoria || d.categoria === categoria)
+          && preco >= min && preco < max
+          && (!termo || termo.split(/\s+/).every((t) => normalizar(`${d.nome} ${d.categoria} ${li.dataset.esporte ?? ''}`).includes(t)));
+        li.hidden = !ok;
+        if (ok) visiveis++;
       }
-      const chave = (li: HTMLLIElement) => li.querySelector<HTMLElement>('[data-preco]')!.dataset;
-      const ordenados = [...itens].sort((a, b) => {
-        if (ordem.value === 'menor') return Number(chave(a).preco) - Number(chave(b).preco);
-        if (ordem.value === 'maior') return Number(chave(b).preco) - Number(chave(a).preco);
-        if (ordem.value === 'nome') return chave(a).nome!.localeCompare(chave(b).nome!, 'pt-BR');
+      grade.append(...[...itens].sort((a, b) => {
+        if (ordem.value === 'menor') return Number(dados(a).preco) - Number(dados(b).preco);
+        if (ordem.value === 'maior') return Number(dados(b).preco) - Number(dados(a).preco);
+        if (ordem.value === 'nome') return dados(a).nome!.localeCompare(dados(b).nome!, 'pt-BR');
         return Number(a.dataset.pos) - Number(b.dataset.pos);
-      });
-      grade.append(...ordenados);
-      contagem.textContent = String(visiveis);
+      }));
+      vitrine.querySelector('[data-contagem]')!.textContent = String(visiveis);
       vitrine.querySelector('[data-rotulo]')!.textContent = visiveis === 1 ? 'produto' : 'produtos';
       vazio.hidden = visiveis > 0;
     };
-    form.addEventListener('change', aplicar);
-    form.addEventListener('reset', () => setTimeout(aplicar));
+    chips.forEach((c) => c.addEventListener('click', () => {
+      categoria = c.dataset.cat!;
+      chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+      aplicar();
+    }));
+    faixa?.addEventListener('change', aplicar);
     ordem.addEventListener('change', aplicar);
-    vitrine.querySelector('[data-limpar]')?.addEventListener('click', () => form.reset());
-    if (window.matchMedia('(max-width: 52rem)').matches) vitrine.querySelector('details')?.removeAttribute('open');
+    vitrine.querySelector('[data-limpar]')!.addEventListener('click', () => {
+      categoria = ''; chips.forEach((x, i) => x.setAttribute('aria-pressed', String(i === 0)));
+      if (faixa) faixa.value = '';
+      aplicar();
+    });
     aplicar();
   });
 </script>
 
 <style>
-  .vitrine { display: grid; gap: 1.5rem; }
-  @media (min-width: 52rem) { .vitrine { grid-template-columns: 15rem 1fr; align-items: start; } .filtros { position: sticky; top: 9rem; } }
-  .filtros { border: 1px solid var(--cor-borda); border-radius: var(--raio); background: #fff; }
-  .filtros summary { display: flex; gap: .5rem; align-items: center; padding: .85rem 1rem; font-weight: 700; cursor: pointer; }
-  .filtros-form { padding: 0 1rem 1rem; display: grid; gap: 1rem; }
-  fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: .35rem; }
-  legend { font-weight: 700; font-size: .9rem; margin-bottom: .35rem; }
-  .opcao { display: flex; gap: .5rem; align-items: center; font-size: .95rem; cursor: pointer; min-height: 32px; }
-  .opcao input { width: 18px; height: 18px; accent-color: var(--cor-primaria); }
-  .limpar, [data-limpar] { background: none; border: 0; padding: 0; color: var(--cor-primaria); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; justify-self: start; }
-  .barra { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; margin-bottom: 1rem; }
-  .contagem { margin: 0; color: var(--cor-texto-suave); }
-  .ordem { display: flex; gap: .5rem; align-items: center; font-size: .95rem; }
-  .ordem select { font: inherit; padding: .5rem .75rem; border: 1px solid var(--cor-borda); border-radius: var(--raio-pequeno); background: #fff; min-height: 40px; }
-  .vazio { padding: 2rem; text-align: center; background: var(--cor-fundo-suave); border-radius: var(--raio); }
+  .barra { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  .chips { display: flex; gap: .5rem; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+  .chip { flex: none; border: 1px solid var(--cor-borda); background: #fff; border-radius: 999px; padding: .5rem 1rem; font: inherit; font-size: .875rem; cursor: pointer; min-height: 40px; transition: background .15s, color .15s, border-color .15s; }
+  .chip:hover { border-color: var(--cor-texto); }
+  .chip[aria-pressed='true'] { background: var(--cor-texto); color: #fff; border-color: var(--cor-texto); }
+  .selects { display: flex; gap: .5rem; }
+  select { font: inherit; font-size: .875rem; border: 1px solid var(--cor-borda); border-radius: 999px; padding: .5rem 2rem .5rem 1rem; min-height: 40px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23111' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right .9rem center; appearance: none; cursor: pointer; }
+  .contagem { margin: 0 0 1.5rem; font-size: .85rem; color: var(--cor-texto-suave); }
+  .vazio { padding: 3rem 0; color: var(--cor-texto-suave); }
+  [data-limpar] { background: none; border: 0; padding: 0; font: inherit; color: var(--cor-texto); text-decoration: underline; cursor: pointer; }
 </style>

@@ -16,8 +16,7 @@ const { produtos, id } = Astro.props;
 
 <style>
   .grade > li[hidden] { display: none; }
-  .grade { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  @media (min-width: 48rem) { .grade { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; } }
-  @media (min-width: 68rem) { .grade { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  .vazio { padding: 2rem; text-align: center; background: var(--cor-fundo-suave); border-radius: var(--raio); }
+  .grade { list-style: none; padding: 0; margin: 0; display: grid; gap: 2rem 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 52rem) { .grade { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3rem 1.5rem; } }
+  .vazio { padding: 3rem 0; color: var(--cor-texto-suave); }
 </style>

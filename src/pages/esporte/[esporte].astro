@@ -24,7 +24,7 @@ const { esporte, produtos } = Astro.props;
 
 <Base titulo={esporte.nome} descricao={esporte.descricao} esporteAtivo={esporte.slug}>
   <div class="container">
-    <nav aria-label="Você está em" class="trilha"><a href={url()}>Início</a> <span aria-hidden="true">›</span> <span aria-current="page">{esporte.nome}</span></nav>
+    <nav aria-label="Você está em" class="trilha"><a href={url()}>Início</a><span aria-hidden="true">/</span><span aria-current="page">{esporte.nome}</span></nav>
     <header class="cabeca">
       <h1>{esporte.nome}</h1>
       <p>{esporte.descricao}</p>
@@ -34,9 +34,7 @@ const { esporte, produtos } = Astro.props;
 </Base>
 
 <style>
-  .trilha span[aria-hidden] { margin: 0 .35rem; }
-  .trilha { font-size: .9rem; color: var(--cor-texto-suave); padding: 1rem 0 .25rem; }
-  .cabeca { margin-bottom: 1.5rem; }
-  .cabeca h1 { margin: .25rem 0; font-size: clamp(1.6rem, 3.5vw, 2.25rem); }
-  .cabeca p { margin: 0; color: var(--cor-texto-suave); }
+  .cabeca { padding: 2.5rem 0 2rem; }
+  .cabeca h1 { margin: 0 0 .5rem; font-size: clamp(2.25rem, 5vw, 3.5rem); letter-spacing: -0.04em; }
+  .cabeca p { margin: 0; color: var(--cor-texto-suave); max-width: 36rem; }
 </style>

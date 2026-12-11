@@ -3,106 +3,55 @@ import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import GradeProdutos from '../components/GradeProdutos.astro';
-import Icone from '../components/Icone.astro';
 import hero from '../assets/produtos/prancha-soft-top.svg';
 import { esportes } from '../data/esportes';
-import { url, linkWhatsapp } from '../lib/util';
+import { url } from '../lib/util';
 
 const produtos = await getCollection('produtos');
-const destaques = produtos.filter((p) => p.data.destaque && p.data.disponivel).sort((a, b) => a.data.preco - b.data.preco);
-const contagem = (slug: string) => produtos.filter((p) => p.data.esporte === slug).length;
-const acessorios = produtos.filter((p) => p.data.preco < 250 && p.data.disponivel).sort((a, b) => a.data.preco - b.data.preco).slice(0, 4);
+const destaques = produtos.filter((p) => p.data.destaque && p.data.disponivel).sort((a, b) => a.data.preco - b.data.preco).slice(0, 8);
 ---
 
 <Base>
-  <section class="hero">
-    <div class="container hero-grade">
-      <div class="hero-texto">
-        <p class="hero-sobretitulo">Temporada de verão 2026/27</p>
-        <h1>Tudo para o seu esporte de praia, escolhido por quem pratica</h1>
-        <p>Pranchas, raquetes, bolas e proteção para surf, SUP, vôlei, beach tennis e futevôlei. Tire suas dúvidas no WhatsApp antes de fechar.</p>
-        <div class="hero-acoes">
-          <a class="botao botao-claro" href="#esportes">Ver por esporte <Icone nome="seta" /></a>
-          <a class="botao botao-whatsapp" href={linkWhatsapp('Olá! Quero ajuda para escolher um equipamento.')} target="_blank" rel="noopener noreferrer"><Icone nome="whatsapp" /> Pedir ajuda para escolher</a>
-        </div>
-      </div>
-      <Image src={hero} alt="" width={640} height={480} loading="eager" class="hero-imagem" />
+  <section class="hero container">
+    <div class="hero-texto">
+      <h1>Equipamento para a praia, sem complicação.</h1>
+      <p>Surf, SUP, vôlei, beach tennis e futevôlei. Escolha aqui e feche pelo WhatsApp.</p>
+      <a class="botao botao-primario" href={url('busca/')}>Ver produtos</a>
+    </div>
+    <div class="hero-imagem">
+      <Image src={hero} alt="" width={900} height={675} loading="eager" />
     </div>
   </section>
 
-  <section class="vantagens" aria-label="Por que comprar com a gente">
-    <ul class="container">
-      <li><Icone nome="chat" /> <span><strong>Atendimento humano</strong> pelo WhatsApp</span></li>
-      <li><Icone nome="check" /> <span><strong>Ajuda na escolha</strong> do tamanho e modelo</span></li>
-      <li><Icone nome="estrela" /> <span><strong>Produtos selecionados</strong> por esporte</span></li>
+  <section class="secao container" aria-labelledby="t-esportes">
+    <h2 id="t-esportes" class="sr-only">Esportes</h2>
+    <ul class="esportes">
+      {esportes.map((e) => (
+        <li><a href={url(`esporte/${e.slug}/`)}>
+          <Image src={e.imagem} alt="" width={360} height={360} />
+          <span>{e.nome}</span>
+        </a></li>
+      ))}
     </ul>
   </section>
 
-  <section class="secao" id="esportes">
-    <div class="container">
-      <div class="secao-titulo"><h2>Compre por esporte</h2></div>
-      <ul class="esportes">
-        {esportes.map((e) => (
-          <li>
-            <a href={url(`esporte/${e.slug}/`)}>
-              <Image src={e.imagem} alt="" width={240} height={180} />
-              <span class="esporte-nome">{e.nome}</span>
-              <span class="esporte-qtd">{contagem(e.slug)} {contagem(e.slug) === 1 ? "produto" : "produtos"}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <section class="secao secao-suave">
-    <div class="container">
-      <div class="secao-titulo"><h2>Mais procurados</h2><a href={url('busca/')}>Ver todos</a></div>
-      <GradeProdutos produtos={destaques} />
-    </div>
-  </section>
-
-  <section class="secao">
-    <div class="container">
-      <div class="secao-titulo"><h2>Acessórios até R$ 250</h2><a href={url('busca/?ordem=menor')}>Ver mais</a></div>
-      <GradeProdutos produtos={acessorios} />
-    </div>
-  </section>
-
-  <section class="secao">
-    <div class="container chamada">
-      <div>
-        <h2>Não sabe qual prancha ou raquete escolher?</h2>
-        <p>Conte seu peso, altura e nível. A gente indica o modelo certo para você.</p>
-      </div>
-      <a class="botao botao-whatsapp" href={linkWhatsapp('Olá! Quero indicação de equipamento. Meu nível é: ')} target="_blank" rel="noopener noreferrer"><Icone nome="whatsapp" /> Falar com especialista</a>
-    </div>
+  <section class="container" aria-labelledby="t-destaques">
+    <div class="secao-titulo"><h2 id="t-destaques">Destaques</h2><a class="link-seta" href={url('busca/')}>Ver tudo</a></div>
+    <GradeProdutos produtos={destaques} />
   </section>
 </Base>
 
 <style>
-  .hero { background: linear-gradient(135deg, var(--cor-primaria-escura), var(--cor-primaria)); color: #fff; }
-  .hero-grade { display: grid; gap: 1.5rem; align-items: center; padding-top: 2.5rem; padding-bottom: 2.5rem; }
-  .hero-sobretitulo { display: inline-block; margin: 0 0 .75rem; background: rgb(255 255 255 / 15%); padding: .25rem .75rem; border-radius: 999px; font-size: .85rem; font-weight: 600; }
-  .hero h1 { margin: 0 0 .75rem; font-size: clamp(1.75rem, 4.5vw, 3rem); }
-  .hero p { margin: 0 0 1.5rem; font-size: 1.1rem; max-width: 36rem; color: #e6f1f6; }
-  .hero-acoes { display: flex; flex-wrap: wrap; gap: .75rem; }
-  .hero-imagem { border-radius: var(--raio); width: 100%; height: auto; }
-  @media (min-width: 52rem) { .hero-grade { grid-template-columns: 1.1fr 1fr; padding-top: 3.5rem; padding-bottom: 3.5rem; } }
-  .vantagens { border-bottom: 1px solid var(--cor-borda); }
-  .vantagens ul { list-style: none; margin: 0 auto; display: grid; gap: .75rem; padding-top: 1rem; padding-bottom: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
-  .vantagens li { display: flex; gap: .6rem; align-items: center; color: var(--cor-texto-suave); }
-  .vantagens li :global(svg) { color: var(--cor-primaria); flex: none; }
-  .vantagens strong { color: var(--cor-texto); }
-  .esportes { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  @media (min-width: 48rem) { .esportes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  .esportes a { display: flex; flex-direction: column; border: 1px solid var(--cor-borda); border-radius: var(--raio); overflow: hidden; text-decoration: none; color: var(--cor-texto); background: #fff; transition: box-shadow .2s; }
-  .esportes a:hover { box-shadow: var(--sombra-forte); }
-  .esportes :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-  .esporte-nome { font-weight: 700; padding: .75rem 1rem 0; }
-  .esporte-qtd { color: var(--cor-texto-suave); font-size: .875rem; padding: 0 1rem .9rem; }
-  .secao-suave { background: var(--cor-fundo-suave); }
-  .chamada { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center; justify-content: space-between; background: var(--cor-areia); border-radius: var(--raio); padding: 2rem; }
-  .chamada h2 { margin: 0 0 .25rem; }
-  .chamada p { margin: 0; color: var(--cor-texto-suave); }
+  .hero { display: grid; gap: 2.5rem; align-items: center; padding-top: 3rem; padding-bottom: 1rem; }
+  @media (min-width: 52rem) { .hero { grid-template-columns: 1fr 1.1fr; gap: 4rem; padding-top: 5rem; } }
+  .hero h1 { margin: 0 0 1.25rem; font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 600; letter-spacing: -0.04em; }
+  .hero p { margin: 0 0 2rem; font-size: 1.15rem; color: var(--cor-texto-suave); max-width: 28rem; }
+  .hero-imagem :global(img) { width: 100%; border-radius: 24px; }
+  .esportes { list-style: none; padding: 0; margin: 0; display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: .25rem; }
+  .esportes li { flex: 0 0 9.5rem; scroll-snap-align: start; }
+  @media (min-width: 52rem) { .esportes { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); overflow: visible; } .esportes li { flex: none; min-width: 0; } }
+  .esportes a { display: block; text-decoration: none; text-align: center; }
+  .esportes :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--raio); transition: transform .3s; }
+  .esportes a:hover :global(img) { transform: translateY(-3px); }
+  .esportes span { display: block; margin-top: .7rem; font-size: .875rem; }
 </style>

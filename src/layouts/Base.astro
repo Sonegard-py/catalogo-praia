@@ -16,7 +16,8 @@ interface Props {
 const { titulo, descricao = loja.slogan, esporteAtivo, semBotaoFlutuante = false } = Astro.props;
 const tituloCompleto = titulo ? `${titulo} | ${loja.nome}` : `${loja.nome}: ${loja.slogan}`;
 const canonica = new URL(Astro.url.pathname, Astro.site);
-const busca = Astro.url.searchParams?.get?.('q') ?? '';
+// Menu principal enxuto: os 5 esportes mais buscados; o restante fica em "Todos".
+const principais = esportes.filter((e) => ['surf', 'stand-up-paddle', 'volei-de-praia', 'beach-tennis', 'futevolei'].includes(e.slug));
 ---
 
 <!doctype html>
@@ -26,7 +27,7 @@ const busca = Astro.url.searchParams?.get?.('q') ?? '';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{tituloCompleto}</title>
     <meta name="description" content={descricao} />
-    <meta name="theme-color" content="#0a5c7d" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="canonical" href={canonica} />
     <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
     <meta property="og:type" content="website" />
@@ -40,38 +41,41 @@ const busca = Astro.url.searchParams?.get?.('q') ?? '';
   <body>
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
-    <div class="faixa-topo">
-      <div class="container">
-        <span><Icone nome="chat" tamanho={16} /> Atendimento humano pelo WhatsApp<span class="so-desktop"> · {loja.horario}</span></span>
-      </div>
-    </div>
-
     <header class="cabecalho">
-      <div class="container cabecalho-linha">
-        <a class="marca" href={url()} aria-label={`${loja.nome}, página inicial`}>
-          <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="12" r="7" fill="#f59e0b"/><path d="M0 22c5-4 11-4 16 0s11 4 16 0v10H0z" fill="#0a5c7d"/></svg>
-          <span>{loja.nome}</span>
-        </a>
+      <div class="container linha">
+        <a class="marca" href={url()} aria-label={`${loja.nome}, página inicial`}>{loja.nome}</a>
 
-        <form class="busca" action={url('busca/')} method="get" role="search">
-          <label for="campo-busca" class="sr-only">Buscar produtos</label>
-          <input id="campo-busca" name="q" type="search" placeholder="O que você procura? Ex.: prancha, raquete" value={busca} autocomplete="off" />
-          <button type="submit" aria-label="Buscar"><Icone nome="busca" /></button>
-        </form>
+        <nav aria-label="Esportes" class="menu">
+          <ul>
+            {principais.map((e) => (
+              <li><a href={url(`esporte/${e.slug}/`)} aria-current={esporteAtivo === e.slug ? 'page' : undefined}>{e.nome}</a></li>
+            ))}
+            <li><a href={url('busca/')}>Todos</a></li>
+          </ul>
+        </nav>
 
-        <a class="atalho-whats" href={linkWhatsapp()} target="_blank" rel="noopener noreferrer">
-          <Icone nome="whatsapp" tamanho={22} />
-          <span><small>Fale com a gente</small><strong>WhatsApp</strong></span>
-        </a>
+        <div class="acoes">
+          <a href={url('busca/')} class="icone-botao" aria-label="Buscar produtos" data-abrir-busca><Icone nome="busca" /></a>
+          <button class="icone-botao menu-botao" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-movel" data-menu-botao>
+            <span></span><span></span>
+          </button>
+        </div>
       </div>
 
-      <nav class="menu" aria-label="Esportes">
+      <form class="busca" action={url('busca/')} method="get" role="search" hidden data-busca>
+        <div class="container busca-linha">
+          <Icone nome="busca" />
+          <label for="campo-busca" class="sr-only">Buscar produtos</label>
+          <input id="campo-busca" name="q" type="search" placeholder="Buscar produtos" autocomplete="off" />
+          <button type="button" class="fechar" aria-label="Fechar busca" data-fechar-busca>Fechar</button>
+        </div>
+      </form>
+
+      <nav id="menu-movel" class="menu-movel" aria-label="Menu" hidden data-menu>
         <ul class="container">
-          {esportes.map((e) => (
-            <li>
-              <a href={url(`esporte/${e.slug}/`)} aria-current={esporteAtivo === e.slug ? 'page' : undefined}>{e.nome}</a>
-            </li>
-          ))}
+          {esportes.map((e) => <li><a href={url(`esporte/${e.slug}/`)}>{e.nome}</a></li>)}
+          <li><a href={url('busca/')}>Todos os produtos</a></li>
+          <li><a href={url('como-comprar/')}>Como comprar</a></li>
         </ul>
       </nav>
     </header>
@@ -81,70 +85,72 @@ const busca = Astro.url.searchParams?.get?.('q') ?? '';
     </main>
 
     <footer class="rodape">
-      <div class="container rodape-grade">
-        <div>
-          <p class="rodape-marca">{loja.nome}</p>
-          <p>{loja.slogan}. Escolha seu equipamento e tire todas as dúvidas com quem entende antes de comprar.</p>
-        </div>
-        <nav aria-label="Esportes no rodapé">
-          <p class="rodape-titulo">Esportes</p>
-          <ul>{esportes.map((e) => <li><a href={url(`esporte/${e.slug}/`)}>{e.nome}</a></li>)}</ul>
-        </nav>
-        <div>
-          <p class="rodape-titulo">Atendimento</p>
-          <ul>
-            <li><a href={linkWhatsapp()} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
-            <li>{loja.horario}</li>
-            <li><a href={url('como-comprar/')}>Como comprar</a></li>
-          </ul>
-        </div>
+      <div class="container rodape-linha">
+        <p class="marca">{loja.nome}</p>
+        <ul>
+          <li><a href={url('busca/')}>Produtos</a></li>
+          <li><a href={url('como-comprar/')}>Como comprar</a></li>
+          <li><a href={linkWhatsapp()} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
+        </ul>
       </div>
-      <div class="container rodape-base">
-        <p>&copy; {new Date().getFullYear()} {loja.nome}. Projeto de estudo: preços de referência (dez/2026) e imagens ilustrativas.</p>
-      </div>
+      <p class="container nota">&copy; {new Date().getFullYear()} {loja.nome} · Projeto de estudo: preços de referência (dez/2026) e imagens ilustrativas.</p>
     </footer>
 
     {!semBotaoFlutuante && (
       <a class="whats-flutuante" href={linkWhatsapp()} target="_blank" rel="noopener noreferrer" aria-label="Falar no WhatsApp">
-        <Icone nome="whatsapp" tamanho={28} />
+        <Icone nome="whatsapp" tamanho={24} />
       </a>
     )}
+
+    <script>
+      const busca = document.querySelector<HTMLFormElement>('[data-busca]')!;
+      const campo = busca.querySelector('input')!;
+      const menu = document.querySelector<HTMLElement>('[data-menu]')!;
+      const menuBotao = document.querySelector<HTMLButtonElement>('[data-menu-botao]')!;
+      document.querySelector('[data-abrir-busca]')!.addEventListener('click', (e) => {
+        e.preventDefault();
+        busca.hidden = false; menu.hidden = true; menuBotao.setAttribute('aria-expanded', 'false');
+        campo.focus();
+      });
+      const fechar = () => { busca.hidden = true; };
+      document.querySelector('[data-fechar-busca]')!.addEventListener('click', fechar);
+      busca.addEventListener('keydown', (e) => { if (e.key === 'Escape') fechar(); });
+      menuBotao.addEventListener('click', () => {
+        const aberto = menuBotao.getAttribute('aria-expanded') === 'true';
+        menuBotao.setAttribute('aria-expanded', String(!aberto));
+        menu.hidden = aberto; busca.hidden = true;
+      });
+    </script>
   </body>
 </html>
 
 <style>
-  .faixa-topo { background: var(--cor-primaria-escura); color: #fff; font-size: .85rem; padding: .4rem 0; text-align: center; }
-  .so-desktop { display: none; }
-  @media (min-width: 40rem) { .so-desktop { display: inline; } }
-  .faixa-topo > div > span { display: inline-flex; gap: .4rem; align-items: center; }
-  .cabecalho { position: sticky; top: 0; z-index: 50; background: #fff; box-shadow: 0 1px 0 var(--cor-borda); }
-  .cabecalho-linha { display: grid; grid-template-columns: auto 1fr; gap: .75rem 1.5rem; align-items: center; padding-top: .75rem; padding-bottom: .75rem; }
-  .marca { display: inline-flex; align-items: center; gap: .5rem; font-weight: 800; font-size: 1.15rem; color: var(--cor-texto); text-decoration: none; }
-  .busca { grid-column: 1 / -1; grid-row: 2; display: flex; border: 2px solid var(--cor-borda); border-radius: 999px; overflow: hidden; background: var(--cor-fundo-suave); }
-  .busca:focus-within { border-color: var(--cor-primaria); background: #fff; }
-  .busca input { flex: 1; min-width: 0; border: 0; background: transparent; padding: .7rem 1rem; font: inherit; font-size: 1rem; }
+  .cabecalho { position: sticky; top: 0; z-index: 50; background: rgb(255 255 255 / 92%); backdrop-filter: saturate(180%) blur(12px); border-bottom: 1px solid var(--cor-borda); }
+  .linha { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 2rem; }
+  .marca { font-weight: 600; font-size: 1.05rem; letter-spacing: -0.02em; text-decoration: none; margin: 0; }
+  .menu { display: none; }
+  .menu ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 2rem; }
+  .menu a { text-decoration: none; font-size: .925rem; color: var(--cor-texto-suave); transition: color .15s; }
+  .menu a:hover, .menu a[aria-current='page'] { color: var(--cor-texto); }
+  .acoes { display: flex; gap: .25rem; }
+  .icone-botao { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: var(--cor-texto); border-radius: 999px; cursor: pointer; }
+  .icone-botao:hover { background: var(--cor-superficie); }
+  .menu-botao { gap: 5px; align-content: center; }
+  .menu-botao span { display: block; width: 18px; height: 1.5px; background: currentColor; }
+  @media (min-width: 60rem) { .menu { display: block; } .menu-botao { display: none; } }
+  .busca { border-top: 1px solid var(--cor-borda); background: #fff; }
+  .busca-linha { display: flex; align-items: center; gap: .75rem; height: 64px; }
+  .busca input { flex: 1; border: 0; font: inherit; font-size: 1.1rem; background: transparent; min-width: 0; }
   .busca input:focus { outline: none; }
-  .busca button { border: 0; background: var(--cor-primaria); color: #fff; padding: 0 1.1rem; cursor: pointer; min-width: 48px; }
-  .atalho-whats { justify-self: end; display: inline-flex; align-items: center; gap: .5rem; color: var(--cor-whatsapp); text-decoration: none; }
-  .atalho-whats span { display: none; flex-direction: column; line-height: 1.1; color: var(--cor-texto); }
-  .atalho-whats small { color: var(--cor-texto-suave); }
-  .menu { border-top: 1px solid var(--cor-borda); }
-  .menu ul { list-style: none; margin: 0 auto; display: flex; gap: .25rem; overflow-x: auto; scrollbar-width: none; }
-  .menu a { display: block; padding: .75rem .75rem; color: var(--cor-texto); text-decoration: none; font-weight: 600; font-size: .95rem; white-space: nowrap; border-bottom: 3px solid transparent; }
-  .menu a:hover, .menu a[aria-current='page'] { color: var(--cor-primaria); border-bottom-color: var(--cor-primaria); }
-  @media (min-width: 52rem) {
-    .cabecalho-linha { grid-template-columns: auto 1fr auto; }
-    .busca { grid-column: 2; grid-row: 1; max-width: 40rem; width: 100%; justify-self: center; }
-    .atalho-whats span { display: flex; }
-  }
-  .rodape { background: #0f1b24; color: #c9d3dc; margin-top: 3rem; font-size: .95rem; }
-  .rodape a { color: #fff; text-decoration: none; }
-  .rodape a:hover { text-decoration: underline; }
-  .rodape-grade { display: grid; gap: 2rem; padding-top: 2.5rem; padding-bottom: 2rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
-  .rodape ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .4rem; }
-  .rodape-marca { font-weight: 800; font-size: 1.2rem; color: #fff; margin-top: 0; }
-  .rodape-titulo { font-weight: 700; color: #fff; margin-top: 0; }
-  .rodape-base { border-top: 1px solid #22313d; padding-top: 1rem; padding-bottom: 1.5rem; font-size: .85rem; }
-  .whats-flutuante { position: fixed; right: 1rem; bottom: 1rem; z-index: 60; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--cor-whatsapp); color: #fff; box-shadow: var(--sombra-forte); }
-  .whats-flutuante:hover { background: var(--cor-whatsapp-escura); }
+  .fechar { border: 0; background: none; font: inherit; color: var(--cor-texto-suave); cursor: pointer; padding: .5rem; }
+  .menu-movel { border-top: 1px solid var(--cor-borda); background: #fff; }
+  .menu-movel ul { list-style: none; padding-top: .5rem; padding-bottom: 1rem; margin: 0 auto; }
+  .menu-movel a { display: block; padding: .8rem 0; font-size: 1.1rem; text-decoration: none; border-bottom: 1px solid var(--cor-borda); }
+  .rodape { border-top: 1px solid var(--cor-borda); margin-top: 4rem; padding: 2.5rem 0 1.5rem; font-size: .9rem; }
+  .rodape-linha { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; align-items: center; }
+  .rodape ul { list-style: none; padding: 0; margin: 0; display: flex; gap: 1.5rem; }
+  .rodape ul a { text-decoration: none; color: var(--cor-texto-suave); }
+  .rodape ul a:hover { color: var(--cor-texto); }
+  .nota { color: var(--cor-texto-suave); font-size: .8rem; margin-top: 1.5rem; }
+  .whats-flutuante { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 60; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--cor-whatsapp); color: #fff; box-shadow: 0 6px 20px rgb(0 0 0 / 15%); }
 </style>
