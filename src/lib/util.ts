@@ -7,8 +7,9 @@ export const formatarPreco = (valor: number) =>
 export const url = (caminho = '') =>
   `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${caminho.replace(/^\//, '')}`;
 
-/** Link do WhatsApp com mensagem pronta sobre o produto. */
-export const linkWhatsapp = (nomeProduto: string) =>
-  `https://wa.me/${loja.whatsapp}?text=${encodeURIComponent(
-    `Olá! Tenho interesse no produto: ${nomeProduto}`,
-  )}`;
+/** Link do WhatsApp com mensagem pronta. */
+export const linkWhatsapp = (mensagem = 'Olá! Vim pelo site e quero tirar uma dúvida.') =>
+  `https://wa.me/${loja.whatsapp}?text=${encodeURIComponent(mensagem)}`;
+
+export const mensagemProduto = (nome: string, preco: number) =>
+  `Olá! Tenho interesse no produto: ${nome} (${formatarPreco(preco)}). Ainda está disponível?`;

@@ -3,19 +3,31 @@ import type { GetStaticPaths } from 'astro';
 import { getCollection, render } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
+import GradeProdutos from '../../components/GradeProdutos.astro';
+import Icone from '../../components/Icone.astro';
 import { loja } from '../../config/loja';
 import { esportePorSlug } from '../../data/esportes';
-import { formatarPreco, linkWhatsapp, url } from '../../lib/util';
+import { formatarPreco, linkWhatsapp, mensagemProduto, url } from '../../lib/util';
 
 export const getStaticPaths = (async () => {
   const produtos = await getCollection('produtos');
-  return produtos.map((produto) => ({ params: { id: produto.id }, props: { produto } }));
+  return produtos.map((produto) => ({
+    params: { id: produto.id },
+    props: {
+      produto,
+      relacionados: produtos
+        .filter((p) => p.data.esporte === produto.data.esporte && p.id !== produto.id && p.data.disponivel)
+        .sort((a, b) => Number(b.data.categoria !== produto.data.categoria) - Number(a.data.categoria !== produto.data.categoria))
+        .slice(0, 4),
+    },
+  }));
 }) satisfies GetStaticPaths;
 
-const { produto } = Astro.props;
+const { produto, relacionados } = Astro.props;
 const { nome, preco, resumo, categoria, esporte, fotos, caracteristicas, disponivel } = produto.data;
-const infoEsporte = esportePorSlug(esporte);
+const infoEsporte = esportePorSlug(esporte)!;
 const { Content } = await render(produto);
+const linkCompra = linkWhatsapp(mensagemProduto(nome, preco));
 
 // Dados estruturados (schema.org) para o Google entender que é um produto (SEO-05).
 const jsonLd = {
@@ -23,70 +35,130 @@ const jsonLd = {
   '@type': 'Product',
   name: nome,
   description: resumo,
-  category: `${infoEsporte?.nome} > ${categoria}`,
+  category: `${infoEsporte.nome} > ${categoria}`,
   brand: { '@type': 'Brand', name: loja.nome },
   offers: {
     '@type': 'Offer',
     priceCurrency: 'BRL',
     price: preco.toFixed(2),
     availability: disponivel ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+    url: new URL(Astro.url.pathname, Astro.site).href,
   },
 };
 ---
 
-<Base titulo={nome} descricao={resumo}>
+<Base titulo={nome} descricao={resumo} esporteAtivo={esporte} semBotaoFlutuante>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
 
-  <nav aria-label="Caminho" class="trilha">
-    <a href={url()}>Início</a> › <a href={url(`esporte/${esporte}/`)}>{infoEsporte?.nome}</a> › <span>{categoria}</span>
-  </nav>
+  <div class="container">
+    <nav aria-label="Você está em" class="trilha">
+      <a href={url()}>Início</a> <span aria-hidden="true">›</span>
+      <a href={url(`esporte/${esporte}/`)}>{infoEsporte.nome}</a> <span aria-hidden="true">›</span>
+      <span aria-current="page">{nome}</span>
+    </nav>
 
-  <article class="produto">
-    <div class="foto">
-      {
-        fotos[0] ? (
-          <Image src={fotos[0]} alt={nome} width={800} height={600} />
-        ) : (
-          <div class="sem-foto" style={`--cor:${infoEsporte?.cor}`} aria-hidden="true">{categoria}</div>
-        )
-      }
+    <article class="produto">
+      <div class="galeria">
+        {fotos[0] && <Image src={fotos[0]} alt={`Imagem ilustrativa: ${nome}`} width={800} height={600} loading="eager" />}
+      </div>
+
+      <div class="compra">
+        <p class="categoria">{infoEsporte.nome} · {categoria}</p>
+        <h1>{nome}</h1>
+        <p class="resumo">{resumo}</p>
+
+        <div class="caixa-preco">
+          <p class="preco valor">{formatarPreco(preco)}</p>
+          {disponivel
+            ? <p class="estoque ok"><Icone nome="check" tamanho={18} /> Disponível para pedido</p>
+            : <p class="estoque off">Indisponível no momento</p>}
+
+          {disponivel ? (
+            <a class="botao botao-whatsapp cta" href={linkCompra} target="_blank" rel="noopener noreferrer">
+              <Icone nome="whatsapp" tamanho={22} /> Comprar pelo WhatsApp
+            </a>
+          ) : (
+            <a class="botao botao-primario cta" href={linkWhatsapp(`Olá! Quero ser avisado quando o produto ${nome} voltar.`)} target="_blank" rel="noopener noreferrer">
+              Avise-me quando chegar
+            </a>
+          )}
+          <p class="ajuda">Você fala direto com a loja: confirma tamanho, prazo, frete e forma de pagamento antes de fechar.</p>
+        </div>
+
+        <ol class="passos" aria-label="Como funciona">
+          <li><strong>1.</strong> Toque em “Comprar pelo WhatsApp”</li>
+          <li><strong>2.</strong> Tire dúvidas e combine entrega</li>
+          <li><strong>3.</strong> Pague e receba seu equipamento</li>
+        </ol>
+      </div>
+    </article>
+
+    <section class="detalhes">
+      <div>
+        <h2>Descrição</h2>
+        <div class="texto"><Content /></div>
+      </div>
+      {caracteristicas.length > 0 && (
+        <div>
+          <h2>Características</h2>
+          <table class="tabela">
+            <tbody>
+              <tr><th scope="row">Esporte</th><td>{infoEsporte.nome}</td></tr>
+              <tr><th scope="row">Categoria</th><td>{categoria}</td></tr>
+              {caracteristicas.map((c) => <tr><td colspan="2">{c}</td></tr>)}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+
+    {relacionados.length > 0 && (
+      <section class="secao">
+        <div class="secao-titulo"><h2>Combina com</h2><a href={url(`esporte/${esporte}/`)}>Ver tudo de {infoEsporte.nome}</a></div>
+        <GradeProdutos produtos={relacionados} />
+      </section>
+    )}
+  </div>
+
+  {disponivel && (
+    <div class="barra-fixa">
+      <div>
+        <p class="barra-nome">{nome}</p>
+        <p class="preco">{formatarPreco(preco)}</p>
+      </div>
+      <a class="botao botao-whatsapp" href={linkCompra} target="_blank" rel="noopener noreferrer"><Icone nome="whatsapp" /> Comprar</a>
     </div>
-    <div class="info">
-      <h1>{nome}</h1>
-      <p class="preco">{formatarPreco(preco)}</p>
-      <p>{resumo}</p>
-      {
-        disponivel ? (
-          <a class="botao" href={linkWhatsapp(nome)} target="_blank" rel="noopener noreferrer">
-            Tenho interesse (WhatsApp)
-          </a>
-        ) : (
-          <p class="esgotado">Indisponível no momento</p>
-        )
-      }
-      {
-        caracteristicas.length > 0 && (
-          <>
-            <h2>Características</h2>
-            <ul>{caracteristicas.map((c) => <li>{c}</li>)}</ul>
-          </>
-        )
-      }
-      <Content />
-    </div>
-  </article>
+  )}
 </Base>
 
 <style>
-  .trilha { font-size: 0.9rem; margin-bottom: 1rem; }
-  .trilha a { color: var(--cor-mar); }
+  .trilha span[aria-hidden] { margin: 0 .35rem; }
+  .trilha { font-size: .9rem; color: var(--cor-texto-suave); padding: 1rem 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .produto { display: grid; gap: 1.5rem; }
-  @media (min-width: 48rem) { .produto { grid-template-columns: 1fr 1fr; } }
-  .foto img, .sem-foto { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 1rem; }
-  .sem-foto { display: grid; place-items: center; background: var(--cor); color: #fff; font-size: 1.5rem; font-weight: 700; }
-  h1 { margin-top: 0; }
-  .preco { font-size: 1.5rem; font-weight: 700; color: var(--cor-mar); margin: 0; }
-  .botao { display: inline-block; background: #1f8f4e; color: #fff; padding: 0.85rem 1.25rem; border-radius: 0.5rem; font-weight: 700; text-decoration: none; }
-  .botao:hover, .botao:focus-visible { background: #166c3a; }
-  .esgotado { color: #b91c1c; font-weight: 700; }
+  @media (min-width: 52rem) { .produto { grid-template-columns: 1.15fr 1fr; gap: 3rem; } }
+  .galeria :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--raio); border: 1px solid var(--cor-borda); }
+  .categoria { margin: 0; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--cor-texto-suave); font-weight: 600; }
+  h1 { margin: .35rem 0 .5rem; font-size: clamp(1.5rem, 3vw, 2rem); }
+  .resumo { margin: 0 0 1.25rem; color: var(--cor-texto-suave); }
+  .caixa-preco { border: 1px solid var(--cor-borda); border-radius: var(--raio); padding: 1.25rem; display: grid; gap: .75rem; }
+  .valor { margin: 0; font-size: 2rem; }
+  .estoque { margin: 0; display: flex; gap: .35rem; align-items: center; font-weight: 600; font-size: .95rem; }
+  .estoque.ok { color: var(--cor-whatsapp); }
+  .estoque.off { color: var(--cor-erro); }
+  .cta { width: 100%; font-size: 1.05rem; min-height: 54px; }
+  .ajuda { margin: 0; font-size: .875rem; color: var(--cor-texto-suave); }
+  .passos { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; gap: .5rem; font-size: .95rem; color: var(--cor-texto-suave); }
+  .passos strong { color: var(--cor-primaria); }
+  .detalhes { display: grid; gap: 2rem; margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--cor-borda); }
+  @media (min-width: 52rem) { .detalhes { grid-template-columns: 1.15fr 1fr; gap: 3rem; } }
+  .detalhes h2 { font-size: 1.25rem; margin-top: 0; }
+  .texto { color: var(--cor-texto); max-width: 65ch; }
+  .tabela { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  .tabela th, .tabela td { text-align: left; padding: .6rem .75rem; border-bottom: 1px solid var(--cor-borda); }
+  .tabela th { width: 40%; color: var(--cor-texto-suave); font-weight: 600; }
+  .tabela tr:nth-child(odd) { background: var(--cor-fundo-suave); }
+  .barra-fixa { position: sticky; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .6rem 1rem; background: #fff; box-shadow: 0 -4px 16px rgb(16 24 40 / 10%); margin-top: 2rem; }
+  .barra-fixa p { margin: 0; }
+  .barra-nome { font-size: .85rem; color: var(--cor-texto-suave); max-width: 50vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (min-width: 52rem) { .barra-fixa { display: none; } }
 </style>

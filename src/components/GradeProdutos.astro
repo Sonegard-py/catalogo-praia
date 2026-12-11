@@ -2,26 +2,22 @@
 import type { CollectionEntry } from 'astro:content';
 import CartaoProduto from './CartaoProduto.astro';
 
-interface Props {
-  produtos: CollectionEntry<'produtos'>[];
-}
-const { produtos } = Astro.props;
+interface Props { produtos: CollectionEntry<'produtos'>[]; id?: string }
+const { produtos, id } = Astro.props;
 ---
 
-{
-  produtos.length === 0 ? (
-    <p>Nenhum produto cadastrado aqui ainda.</p>
-  ) : (
-    <ul class="grade">
-      {produtos.map((p) => (
-        <li>
-          <CartaoProduto produto={p} />
-        </li>
-      ))}
-    </ul>
-  )
-}
+{produtos.length === 0 ? (
+  <p class="vazio">Nenhum produto encontrado.</p>
+) : (
+  <ul class="grade" id={id}>
+    {produtos.map((p, i) => <li data-esporte={p.data.esporte.replace(/-/g, ' ')}><CartaoProduto produto={p} prioridade={i < 4} /></li>)}
+  </ul>
+)}
 
 <style>
-  .grade { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
+  .grade > li[hidden] { display: none; }
+  .grade { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 48rem) { .grade { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; } }
+  @media (min-width: 68rem) { .grade { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .vazio { padding: 2rem; text-align: center; background: var(--cor-fundo-suave); border-radius: var(--raio); }
 </style>

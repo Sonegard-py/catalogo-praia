@@ -1,13 +1,22 @@
+import surf from '../assets/produtos/prancha-funboard.svg';
+import bodyboard from '../assets/produtos/bodyboard.svg';
+import sup from '../assets/produtos/sup.svg';
+import volei from '../assets/produtos/bola-volei.svg';
+import bt from '../assets/produtos/raquete-carbono.svg';
+import futevolei from '../assets/produtos/bola-futevolei.svg';
+import frescobol from '../assets/produtos/frescobol.svg';
+import protecao from '../assets/produtos/protetor.svg';
+
 // Lista de esportes do catálogo. Para criar um esporte novo, acrescente aqui.
 export const esportes = [
-  { slug: 'surf', nome: 'Surf', cor: '#0b6e99', descricao: 'Pranchas, quilhas, leashes e roupas para pegar onda.' },
-  { slug: 'bodyboard', nome: 'Bodyboard', cor: '#127c8a', descricao: 'Pranchas, pés de pato e acessórios de bodyboard.' },
-  { slug: 'stand-up-paddle', nome: 'Stand Up Paddle', cor: '#2a8f5c', descricao: 'Pranchas, remos e coletes para SUP.' },
-  { slug: 'volei-de-praia', nome: 'Vôlei de Praia', cor: '#d9822b', descricao: 'Bolas, redes e acessórios para vôlei na areia.' },
-  { slug: 'beach-tennis', nome: 'Beach Tennis', cor: '#c2410c', descricao: 'Raquetes, bolas e kits de beach tennis.' },
-  { slug: 'futevolei', nome: 'Futevôlei', cor: '#7c3aed', descricao: 'Bolas e equipamentos de futevôlei.' },
-  { slug: 'frescobol', nome: 'Frescobol', cor: '#b45309', descricao: 'Raquetes e bolas de frescobol.' },
-  { slug: 'protecao-e-acessorios', nome: 'Proteção e Acessórios', cor: '#475569', descricao: 'Protetor solar, lycras, chapéus e bolsas estanques.' },
+  { slug: 'surf', nome: 'Surf', imagem: surf, descricao: 'Pranchas, quilhas, leashes e roupas de borracha para todos os níveis.' },
+  { slug: 'bodyboard', nome: 'Bodyboard', imagem: bodyboard, descricao: 'Pranchas e pés de pato para pegar onda deitado.' },
+  { slug: 'stand-up-paddle', nome: 'Stand Up Paddle', imagem: sup, descricao: 'Pranchas infláveis, remos e coletes para remar com segurança.' },
+  { slug: 'volei-de-praia', nome: 'Vôlei de Praia', imagem: volei, descricao: 'Bolas, redes e kits para montar sua quadra na areia.' },
+  { slug: 'beach-tennis', nome: 'Beach Tennis', imagem: bt, descricao: 'Raquetes de fibra e carbono, bolas e acessórios.' },
+  { slug: 'futevolei', nome: 'Futevôlei', imagem: futevolei, descricao: 'Bolas oficiais para o jogo mais brasileiro da areia.' },
+  { slug: 'frescobol', nome: 'Frescobol', imagem: frescobol, descricao: 'Raquetes e bolas para o clássico da praia.' },
+  { slug: 'protecao-e-acessorios', nome: 'Proteção e Acessórios', imagem: protecao, descricao: 'Proteção solar, lycras e bolsas estanques.' },
 ] as const;
 
 export type SlugEsporte = (typeof esportes)[number]['slug'];

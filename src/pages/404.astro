@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/util';
+---
+
+<Base titulo="Página não encontrada">
+  <div class="container nf">
+    <h1>Essa onda passou…</h1>
+    <p>Não encontramos a página que você procurou. Ela pode ter mudado de endereço.</p>
+    <a class="botao botao-primario" href={url()}>Voltar para a página inicial</a>
+  </div>
+</Base>
+
+<style>
+  .nf { text-align: center; padding: 4rem 1rem; }
+</style>

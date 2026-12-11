@@ -95,10 +95,10 @@ nenhum foi violado. Não é preciso reabrir os cartões da skill para isso.
 ## Frontend (`frontend`)
 
 - [x] **FE-01** Componentes pequenos e reutilizáveis, com estilos consistentes (design tokens ou Tailwind).
-- [ ] **FE-02** Estados de carregamento, vazio e erro tratados em toda tela que busca dados.
+- [x] **FE-02** Estados de carregamento, vazio e erro tratados em toda tela que busca dados.
 - [ ] **FE-03** Formulários validam no cliente e no servidor.
-- [ ] **FE-04** Acessibilidade básica: HTML semântico, rótulos em campos, contraste, navegação por teclado.
-- [ ] **FE-05** Responsivo: testado em celular e desktop.
+- [x] **FE-04** Acessibilidade básica: HTML semântico, rótulos em campos, contraste, navegação por teclado.
+- [x] **FE-05** Responsivo: testado em celular e desktop.
 - [x] **FE-06** Nenhum segredo no código do navegador (tudo que vai ao front é público).
 
 ## HTML (`html`)
@@ -108,7 +108,7 @@ nenhum foi violado. Não é preciso reabrir os cartões da skill para isso.
 
 ## CSS (`css`)
 
-- [ ] **CSS-01** Um método de estilo só no projeto (Tailwind ou CSS Modules).
+- [x] **CSS-01** Um método de estilo só no projeto (Tailwind ou CSS Modules).
 - [x] **CSS-02** Layout com flexbox/grid; mobile-first.
 
 ## SEO (`seo`)
@@ -122,9 +122,9 @@ nenhum foi violado. Não é preciso reabrir os cartões da skill para isso.
 ## UX Design (`ux-design`)
 
 - [ ] **UX-01** Fluxo principal descrito em passos no GROMA.md.
-- [ ] **UX-02** Toda ação tem retorno visível (sucesso, erro, carregando).
+- [x] **UX-02** Toda ação tem retorno visível (sucesso, erro, carregando).
 - [x] **UX-03** Linguagem da interface é a do usuário, não a do banco de dados.
-- [ ] **UX-04** Formulários mínimos: só pedir o que é necessário agora.
+- [x] **UX-04** Formulários mínimos: só pedir o que é necessário agora.
 
 ## Product Design (`product-design`)
 
@@ -134,8 +134,8 @@ nenhum foi violado. Não é preciso reabrir os cartões da skill para isso.
 ## Frontend Performance Best Practices (`frontend-performance-best-practices`)
 
 - [ ] **FPF-01** Imagens em formato moderno (WebP/AVIF), com tamanho certo e carregamento preguiçoso.
-- [ ] **FPF-02** JavaScript dividido por rota; nada de bibliotecas pesadas para tarefas simples.
-- [ ] **FPF-03** Fontes otimizadas e pré-carregadas.
+- [x] **FPF-02** JavaScript dividido por rota; nada de bibliotecas pesadas para tarefas simples.
+- [x] **FPF-03** Fontes otimizadas e pré-carregadas.
 - [ ] **FPF-04** Recursos estáticos em CDN com cache longo.
 - [ ] **FPF-05** Lighthouse ≥ 90 nas páginas principais, medido no CI ou a cada release.
 

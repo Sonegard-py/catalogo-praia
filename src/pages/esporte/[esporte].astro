@@ -2,8 +2,9 @@
 import type { GetStaticPaths } from 'astro';
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import GradeProdutos from '../../components/GradeProdutos.astro';
+import Vitrine from '../../components/Vitrine.astro';
 import { esportes } from '../../data/esportes';
+import { url } from '../../lib/util';
 
 export const getStaticPaths = (async () => {
   const produtos = await getCollection('produtos');
@@ -13,7 +14,7 @@ export const getStaticPaths = (async () => {
       esporte,
       produtos: produtos
         .filter((p) => p.data.esporte === esporte.slug)
-        .sort((a, b) => a.data.categoria.localeCompare(b.data.categoria, 'pt-BR') || a.data.preco - b.data.preco),
+        .sort((a, b) => Number(b.data.destaque) - Number(a.data.destaque) || Number(b.data.disponivel) - Number(a.data.disponivel) || a.data.preco - b.data.preco),
     },
   }));
 }) satisfies GetStaticPaths;
@@ -21,8 +22,21 @@ export const getStaticPaths = (async () => {
 const { esporte, produtos } = Astro.props;
 ---
 
-<Base titulo={esporte.nome} descricao={esporte.descricao}>
-  <h1>{esporte.nome}</h1>
-  <p>{esporte.descricao}</p>
-  <GradeProdutos produtos={produtos} />
+<Base titulo={esporte.nome} descricao={esporte.descricao} esporteAtivo={esporte.slug}>
+  <div class="container">
+    <nav aria-label="Você está em" class="trilha"><a href={url()}>Início</a> <span aria-hidden="true">›</span> <span aria-current="page">{esporte.nome}</span></nav>
+    <header class="cabeca">
+      <h1>{esporte.nome}</h1>
+      <p>{esporte.descricao}</p>
+    </header>
+    <Vitrine produtos={produtos} />
+  </div>
 </Base>
+
+<style>
+  .trilha span[aria-hidden] { margin: 0 .35rem; }
+  .trilha { font-size: .9rem; color: var(--cor-texto-suave); padding: 1rem 0 .25rem; }
+  .cabeca { margin-bottom: 1.5rem; }
+  .cabeca h1 { margin: .25rem 0; font-size: clamp(1.6rem, 3.5vw, 2.25rem); }
+  .cabeca p { margin: 0; color: var(--cor-texto-suave); }
+</style>
