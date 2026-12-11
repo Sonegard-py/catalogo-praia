@@ -1,0 +1,47 @@
+---
+import { loja } from '../config/loja';
+
+interface Props {
+  titulo?: string;
+  descricao?: string;
+}
+
+const { titulo = loja.nome, descricao = loja.slogan } = Astro.props;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={descricao} />
+    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}/favicon.svg`} />
+    <title>{titulo}</title>
+  </head>
+  <body>
+    <header>
+      <a href={import.meta.env.BASE_URL}>{loja.nome}</a>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer>
+      <p>&copy; {new Date().getFullYear()} {loja.nome}</p>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --cor-areia: #f5e9d3;
+    --cor-mar: #0b6e99;
+    --cor-texto: #1d2a33;
+    font-family: system-ui, sans-serif;
+    color: var(--cor-texto);
+    background: #fff;
+  }
+  body { margin: 0; }
+  header, footer { padding: 1rem; background: var(--cor-mar); color: #fff; }
+  header a { color: #fff; font-weight: 700; text-decoration: none; }
+  main { padding: 1rem; max-width: 64rem; margin: 0 auto; }
+</style>

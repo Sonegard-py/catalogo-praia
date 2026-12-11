@@ -1,0 +1,23 @@
+{
+  "name": "catalogo-praia",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Vitrine de produtos de praia e esportes",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "astro": "^7.5.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  }
+}
