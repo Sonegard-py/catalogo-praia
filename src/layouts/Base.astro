@@ -36,6 +36,9 @@ const principais = esportes.filter((e) => ['surf', 'stand-up-paddle', 'volei-de-
     <meta property="og:title" content={tituloCompleto} />
     <meta property="og:description" content={descricao} />
     <meta property="og:url" content={canonica} />
+    <meta property="og:image" content={new URL(url('og-imagem.png'), Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="sitemap" href={url('sitemap-index.xml')} />
     <slot name="head" />
   </head>
   <body>

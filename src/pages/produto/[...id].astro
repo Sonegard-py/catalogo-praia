@@ -57,7 +57,7 @@ const jsonLd = {
 
     <article class="produto">
       <div class="galeria">
-        {fotos[0] && <Image src={fotos[0]} alt={`Imagem ilustrativa: ${nome}`} width={900} height={675} loading="eager" />}
+        {fotos[0] && <Image src={fotos[0]} alt={`Imagem ilustrativa: ${nome}`} width={900} height={675} loading="eager" fetchpriority="high" />}
       </div>
 
       <div class="info">

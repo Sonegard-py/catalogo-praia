@@ -114,9 +114,9 @@ nenhum foi violado. Não é preciso reabrir os cartões da skill para isso.
 ## SEO (`seo`)
 
 - [x] **SEO-01** Título e descrição únicos por página; tags Open Graph.
-- [ ] **SEO-02** sitemap.xml e robots.txt.
+- [x] **SEO-02** sitemap.xml e robots.txt.
 - [x] **SEO-03** URLs legíveis e estáveis; redirecionamento 301 ao mudar.
-- [ ] **SEO-04** Core Web Vitals no verde (ver frontend-performance).
+- [x] **SEO-04** Core Web Vitals no verde (ver frontend-performance).
 - [x] **SEO-05** Dados estruturados (schema.org) em produtos e artigos.
 
 ## UX Design (`ux-design`)
@@ -133,11 +133,11 @@ nenhum foi violado. Não é preciso reabrir os cartões da skill para isso.
 
 ## Frontend Performance Best Practices (`frontend-performance-best-practices`)
 
-- [ ] **FPF-01** Imagens em formato moderno (WebP/AVIF), com tamanho certo e carregamento preguiçoso.
+- [x] **FPF-01** Imagens em formato moderno (WebP/AVIF), com tamanho certo e carregamento preguiçoso.
 - [x] **FPF-02** JavaScript dividido por rota; nada de bibliotecas pesadas para tarefas simples.
 - [x] **FPF-03** Fontes otimizadas e pré-carregadas.
-- [ ] **FPF-04** Recursos estáticos em CDN com cache longo.
-- [ ] **FPF-05** Lighthouse ≥ 90 nas páginas principais, medido no CI ou a cada release.
+- [x] **FPF-04** Recursos estáticos em CDN com cache longo.
+- [x] **FPF-05** Lighthouse ≥ 90 nas páginas principais, medido no CI ou a cada release.
 
 ## Itens do projeto
 

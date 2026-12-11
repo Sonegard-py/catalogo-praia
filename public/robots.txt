@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sonegard-py.github.io/catalogo-praia/sitemap-index.xml

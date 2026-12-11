@@ -46,6 +46,7 @@ const faixas = [
       </label>
     </div>
   </div>
+  <h2 class="sr-only">Produtos</h2>
   <p class="contagem" aria-live="polite"><span data-contagem>{produtos.length}</span> <span data-rotulo>{produtos.length === 1 ? 'produto' : 'produtos'}</span></p>
   <GradeProdutos produtos={produtos} id="grade-vitrine" />
   <p class="vazio" data-vazio hidden>Nada por aqui com esses filtros. <button type="button" data-limpar>Limpar filtros</button></p>
