@@ -1,0 +1,27 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import CartaoProduto from './CartaoProduto.astro';
+
+interface Props {
+  produtos: CollectionEntry<'produtos'>[];
+}
+const { produtos } = Astro.props;
+---
+
+{
+  produtos.length === 0 ? (
+    <p>Nenhum produto cadastrado aqui ainda.</p>
+  ) : (
+    <ul class="grade">
+      {produtos.map((p) => (
+        <li>
+          <CartaoProduto produto={p} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  .grade { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
+</style>

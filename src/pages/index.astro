@@ -1,10 +1,44 @@
 ---
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import GradeProdutos from '../components/GradeProdutos.astro';
 import { loja } from '../config/loja';
+import { esportes } from '../data/esportes';
+import { url } from '../lib/util';
+
+const produtos = await getCollection('produtos');
+const destaques = produtos.filter((p) => p.data.destaque).sort((a, b) => a.data.nome.localeCompare(b.data.nome, 'pt-BR'));
+const contagem = (slug: string) => produtos.filter((p) => p.data.esporte === slug).length;
 ---
 
 <Base>
-  <h1>{loja.nome}</h1>
-  <p>{loja.slogan}</p>
-  <p>Site em construção (fase 1: fundação). Os produtos chegam na fase 2.</p>
+  <section class="hero">
+    <h1>{loja.nome}</h1>
+    <p>{loja.slogan}</p>
+  </section>
+
+  <h2>Destaques</h2>
+  <GradeProdutos produtos={destaques} />
+
+  <h2>Escolha seu esporte</h2>
+  <ul class="esportes">
+    {
+      esportes.map((e) => (
+        <li>
+          <a href={url(`esporte/${e.slug}/`)} style={`--cor:${e.cor}`}>
+            <strong>{e.nome}</strong>
+            <span>{contagem(e.slug)} produto(s)</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
 </Base>
+
+<style>
+  .hero { background: var(--cor-areia); border-radius: 1rem; padding: 2rem 1rem; text-align: center; margin-bottom: 1rem; }
+  .hero h1 { margin: 0 0 0.5rem; }
+  .esportes { list-style: none; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); }
+  .esportes a { display: flex; flex-direction: column; padding: 1rem; border-radius: 0.75rem; background: var(--cor); color: #fff; text-decoration: none; }
+  .esportes a:focus-visible { outline: 3px solid var(--cor-texto); outline-offset: 2px; }
+</style>

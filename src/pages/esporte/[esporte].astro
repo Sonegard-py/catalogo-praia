@@ -1,0 +1,28 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import GradeProdutos from '../../components/GradeProdutos.astro';
+import { esportes } from '../../data/esportes';
+
+export const getStaticPaths = (async () => {
+  const produtos = await getCollection('produtos');
+  return esportes.map((esporte) => ({
+    params: { esporte: esporte.slug },
+    props: {
+      esporte,
+      produtos: produtos
+        .filter((p) => p.data.esporte === esporte.slug)
+        .sort((a, b) => a.data.categoria.localeCompare(b.data.categoria, 'pt-BR') || a.data.preco - b.data.preco),
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+const { esporte, produtos } = Astro.props;
+---
+
+<Base titulo={esporte.nome} descricao={esporte.descricao}>
+  <h1>{esporte.nome}</h1>
+  <p>{esporte.descricao}</p>
+  <GradeProdutos produtos={produtos} />
+</Base>

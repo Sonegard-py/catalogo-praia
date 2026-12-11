@@ -94,36 +94,36 @@ nenhum foi violado. Não é preciso reabrir os cartões da skill para isso.
 
 ## Frontend (`frontend`)
 
-- [ ] **FE-01** Componentes pequenos e reutilizáveis, com estilos consistentes (design tokens ou Tailwind).
+- [x] **FE-01** Componentes pequenos e reutilizáveis, com estilos consistentes (design tokens ou Tailwind).
 - [ ] **FE-02** Estados de carregamento, vazio e erro tratados em toda tela que busca dados.
 - [ ] **FE-03** Formulários validam no cliente e no servidor.
 - [ ] **FE-04** Acessibilidade básica: HTML semântico, rótulos em campos, contraste, navegação por teclado.
 - [ ] **FE-05** Responsivo: testado em celular e desktop.
-- [ ] **FE-06** Nenhum segredo no código do navegador (tudo que vai ao front é público).
+- [x] **FE-06** Nenhum segredo no código do navegador (tudo que vai ao front é público).
 
 ## HTML (`html`)
 
-- [ ] **HTML-01** HTML semântico (header, main, nav, button em vez de div clicável).
-- [ ] **HTML-02** Atributo lang='pt-BR' e alt em imagens.
+- [x] **HTML-01** HTML semântico (header, main, nav, button em vez de div clicável).
+- [x] **HTML-02** Atributo lang='pt-BR' e alt em imagens.
 
 ## CSS (`css`)
 
 - [ ] **CSS-01** Um método de estilo só no projeto (Tailwind ou CSS Modules).
-- [ ] **CSS-02** Layout com flexbox/grid; mobile-first.
+- [x] **CSS-02** Layout com flexbox/grid; mobile-first.
 
 ## SEO (`seo`)
 
-- [ ] **SEO-01** Título e descrição únicos por página; tags Open Graph.
+- [x] **SEO-01** Título e descrição únicos por página; tags Open Graph.
 - [ ] **SEO-02** sitemap.xml e robots.txt.
-- [ ] **SEO-03** URLs legíveis e estáveis; redirecionamento 301 ao mudar.
+- [x] **SEO-03** URLs legíveis e estáveis; redirecionamento 301 ao mudar.
 - [ ] **SEO-04** Core Web Vitals no verde (ver frontend-performance).
-- [ ] **SEO-05** Dados estruturados (schema.org) em produtos e artigos.
+- [x] **SEO-05** Dados estruturados (schema.org) em produtos e artigos.
 
 ## UX Design (`ux-design`)
 
 - [ ] **UX-01** Fluxo principal descrito em passos no GROMA.md.
 - [ ] **UX-02** Toda ação tem retorno visível (sucesso, erro, carregando).
-- [ ] **UX-03** Linguagem da interface é a do usuário, não a do banco de dados.
+- [x] **UX-03** Linguagem da interface é a do usuário, não a do banco de dados.
 - [ ] **UX-04** Formulários mínimos: só pedir o que é necessário agora.
 
 ## Product Design (`product-design`)

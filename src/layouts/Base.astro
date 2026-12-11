@@ -1,12 +1,16 @@
 ---
 import { loja } from '../config/loja';
+import { esportes } from '../data/esportes';
+import { url } from '../lib/util';
 
 interface Props {
   titulo?: string;
   descricao?: string;
 }
 
-const { titulo = loja.nome, descricao = loja.slogan } = Astro.props;
+const { titulo, descricao = loja.slogan } = Astro.props;
+const tituloCompleto = titulo ? `${titulo} | ${loja.nome}` : loja.nome;
+const canonica = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
@@ -14,19 +18,31 @@ const { titulo = loja.nome, descricao = loja.slogan } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloCompleto}</title>
     <meta name="description" content={descricao} />
-    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}/favicon.svg`} />
-    <title>{titulo}</title>
+    <link rel="canonical" href={canonica} />
+    <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:url" content={canonica} />
+    <slot name="head" />
   </head>
   <body>
     <header>
-      <a href={import.meta.env.BASE_URL}>{loja.nome}</a>
+      <a class="marca" href={url()}>{loja.nome}</a>
+      <nav aria-label="Esportes">
+        <ul>
+          {esportes.map((e) => <li><a href={url(`esporte/${e.slug}/`)}>{e.nome}</a></li>)}
+        </ul>
+      </nav>
     </header>
     <main>
       <slot />
     </main>
     <footer>
-      <p>&copy; {new Date().getFullYear()} {loja.nome}</p>
+      <p>&copy; {new Date().getFullYear()} {loja.nome}. Preços e produtos de exemplo.</p>
     </footer>
   </body>
 </html>
@@ -38,10 +54,17 @@ const { titulo = loja.nome, descricao = loja.slogan } = Astro.props;
     --cor-texto: #1d2a33;
     font-family: system-ui, sans-serif;
     color: var(--cor-texto);
-    background: #fff;
+    background: #fbf8f2;
+    line-height: 1.5;
   }
   body { margin: 0; }
   header, footer { padding: 1rem; background: var(--cor-mar); color: #fff; }
-  header a { color: #fff; font-weight: 700; text-decoration: none; }
-  main { padding: 1rem; max-width: 64rem; margin: 0 auto; }
+  header a, footer a { color: #fff; }
+  .marca { font-weight: 700; font-size: 1.25rem; text-decoration: none; }
+  nav ul { list-style: none; padding: 0; margin: 0.5rem 0 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+  nav a { text-decoration: none; font-size: 0.95rem; }
+  nav a:hover, nav a:focus-visible { text-decoration: underline; }
+  main { padding: 1rem; max-width: 72rem; margin: 0 auto; }
+  footer { font-size: 0.875rem; text-align: center; }
+  h1 { line-height: 1.2; }
 </style>
