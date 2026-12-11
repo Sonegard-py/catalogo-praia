@@ -1,4 +1,4 @@
-# Catálogo de Praia
+# Praianos
 
 Vitrine de produtos de praia focados em esportes, feita com [Astro](https://astro.build) e publicada no GitHub Pages.
 As decisões de arquitetura estão em [GROMA.md](GROMA.md) e as boas práticas em [CHECKLIST-ARQUITETURA.md](CHECKLIST-ARQUITETURA.md).

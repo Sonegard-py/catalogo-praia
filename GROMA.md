@@ -1,4 +1,4 @@
-# GROMA — arquitetura do Catálogo de Praia
+# GROMA — arquitetura da Praianos (catálogo de praia)
 
 > A groma era o instrumento dos agrimensores romanos para traçar o terreno antes de construir.
 > Este arquivo traça o sistema antes do código: cada decisão, por que foi tomada, o que se
