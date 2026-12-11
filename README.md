@@ -47,7 +47,7 @@ Texto livre com a descrição do produto.
 3. Rode `npm run build`. Se algum campo estiver faltando ou errado, o build mostra qual e
    o site não é publicado com erro.
 
-Os preços foram estimados a partir de lojas concorrentes em dez/2026 (a fonte de cada um está comentada ao lado do campo `preco`; os marcados ESTIMADO não tinham referência). As imagens em `src/assets/produtos/` são ilustrações geradas para o projeto, sem direitos de terceiros.
+Os preços foram estimados a partir de lojas concorrentes em dez/2026 (a fonte de cada um está comentada ao lado do campo `preco`; os marcados ESTIMADO não tinham referência). 16 produtos são modelos reais (com `marca`) usados como referência de preço; 8 seguem genéricos com preço estimado. Cada produto tem 4 imagens (`fotos`, a primeira é a capa): ilustrações geradas para o projeto em `src/assets/produtos/`, sem direitos de terceiros.
 
 ## Dados da loja
 

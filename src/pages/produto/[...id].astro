@@ -24,7 +24,8 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 const { produto, relacionados } = Astro.props;
-const { nome, preco, resumo, categoria, esporte, fotos, caracteristicas, disponivel } = produto.data;
+const { nome, marca, preco, resumo, categoria, esporte, fotos, caracteristicas, disponivel } = produto.data;
+const legendas = ['Vista principal', 'Detalhe', 'Outro ângulo', 'Na praia'];
 const infoEsporte = esportePorSlug(esporte)!;
 const { Content } = await render(produto);
 const linkCompra = linkWhatsapp(mensagemProduto(nome, preco));
@@ -36,7 +37,7 @@ const jsonLd = {
   name: nome,
   description: resumo,
   category: `${infoEsporte.nome} > ${categoria}`,
-  brand: { '@type': 'Brand', name: loja.nome },
+  brand: { '@type': 'Brand', name: marca ?? loja.nome },
   offers: {
     '@type': 'Offer',
     priceCurrency: 'BRL',
@@ -56,12 +57,27 @@ const jsonLd = {
     </nav>
 
     <article class="produto">
-      <div class="galeria">
-        {fotos[0] && <Image src={fotos[0]} alt={`Imagem ilustrativa: ${nome}`} width={900} height={675} loading="eager" fetchpriority="high" />}
+      <div class="galeria" data-galeria>
+        <ul class="slides" data-slides>
+          {fotos.map((f, i) => (
+            <li id={`foto-${i + 1}`}>
+              <Image src={f} alt={`${nome}: ${legendas[i] ?? `imagem ${i + 1}`} (ilustração)`} width={900} height={675} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} />
+            </li>
+          ))}
+        </ul>
+        {fotos.length > 1 && (
+          <div class="miniaturas" role="group" aria-label="Escolher imagem">
+            {fotos.map((f, i) => (
+              <button type="button" data-ir={i} aria-label={`Ver ${legendas[i] ?? `imagem ${i + 1}`}`} aria-current={i === 0 ? 'true' : 'false'}>
+                <Image src={f} alt="" width={160} height={120} loading="lazy" />
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div class="info">
-        <p class="categoria">{categoria}</p>
+        <p class="categoria">{marca ? `${marca} · ${categoria}` : categoria}</p>
         <h1>{nome}</h1>
         <p class="preco valor">{formatarPreco(preco)}</p>
         <p class="resumo">{resumo}</p>
@@ -103,6 +119,20 @@ const jsonLd = {
     )}
   </div>
 
+  <script>
+    document.querySelectorAll<HTMLElement>('[data-galeria]').forEach((g) => {
+      const slides = g.querySelector<HTMLElement>('[data-slides]')!;
+      const botoes = [...g.querySelectorAll<HTMLButtonElement>('[data-ir]')];
+      const marcar = (i: number) => botoes.forEach((b, j) => b.setAttribute('aria-current', String(i === j)));
+      botoes.forEach((b) => b.addEventListener('click', () => {
+        const i = Number(b.dataset.ir);
+        slides.scrollTo({ left: slides.clientWidth * i, behavior: 'smooth' });
+        marcar(i);
+      }));
+      slides.addEventListener('scroll', () => marcar(Math.round(slides.scrollLeft / slides.clientWidth)), { passive: true });
+    });
+  </script>
+
   {disponivel && (
     <div class="barra-fixa">
       <p class="preco">{formatarPreco(preco)}</p>
@@ -114,7 +144,16 @@ const jsonLd = {
 <style>
   .produto { display: grid; gap: 2rem; padding-top: 1.5rem; }
   @media (min-width: 52rem) { .produto { grid-template-columns: 1.3fr 1fr; gap: 4rem; align-items: start; } .info { position: sticky; top: 96px; } }
-  .galeria :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 24px; }
+  .galeria { min-width: 0; }
+  .slides { list-style: none; margin: 0; padding: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 24px; }
+  .slides::-webkit-scrollbar { display: none; }
+  .slides li { flex: 0 0 100%; scroll-snap-align: start; }
+  .slides :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .miniaturas { display: grid; grid-template-columns: repeat(4, 1fr); gap: .75rem; margin-top: .75rem; }
+  .miniaturas button { padding: 0; border: 1.5px solid transparent; border-radius: 10px; overflow: hidden; cursor: pointer; background: none; opacity: .6; transition: opacity .15s, border-color .15s; }
+  .miniaturas button:hover { opacity: 1; }
+  .miniaturas button[aria-current='true'] { border-color: var(--cor-texto); opacity: 1; }
+  .miniaturas :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
   .categoria { margin: 0 0 .5rem; font-size: .85rem; color: var(--cor-texto-suave); }
   h1 { margin: 0 0 .75rem; font-size: clamp(1.75rem, 3.5vw, 2.5rem); letter-spacing: -0.03em; }
   .valor { margin: 0 0 1.25rem; font-size: 1.35rem; }

@@ -10,6 +10,7 @@ const produtos = defineCollection({
   schema: ({ image }) =>
     z.object({
       nome: z.string().min(3),
+      marca: z.string().optional(),
       esporte: z.enum(slugsEsportes),
       categoria: z.string(),
       preco: z.number().positive(), // em reais

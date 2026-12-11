@@ -5,8 +5,11 @@ categoria: "Acessórios"
 preco: 249 # ESTIMADO: só achei quilha de carbono premium (R$ 598, Centauro)
 resumo: "Jogo de 3 quilhas tamanho M em fibra, compatível com sistema FCS."
 destaque: false
-fotos:
-  - ../../../assets/produtos/quilhas.svg # ilustração gerada; troque por foto real quando tiver
+fotos: # ilustrações geradas para o projeto
+  - ../../../assets/produtos/quilhas.svg
+  - ../../../assets/produtos/quilhas-2.svg
+  - ../../../assets/produtos/quilhas-3.svg
+  - ../../../assets/produtos/quilhas-4.svg
 caracteristicas:
   - "Tamanho M (65 a 80 kg)"
   - "Compósito de fibra"

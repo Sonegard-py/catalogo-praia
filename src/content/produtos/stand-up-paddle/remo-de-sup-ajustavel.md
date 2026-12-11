@@ -5,8 +5,11 @@ categoria: "Acessórios"
 preco: 399 # ESTIMADO: sem preço de referência encontrado
 resumo: "Remo de alumínio em 3 partes, com altura ajustável de 170 a 215 cm."
 destaque: false
-fotos:
-  - ../../../assets/produtos/remo.svg # ilustração gerada; troque por foto real quando tiver
+fotos: # ilustrações geradas para o projeto
+  - ../../../assets/produtos/remo.svg
+  - ../../../assets/produtos/remo-2.svg
+  - ../../../assets/produtos/remo-3.svg
+  - ../../../assets/produtos/remo-4.svg
 caracteristicas:
   - "Alumínio"
   - "3 partes"

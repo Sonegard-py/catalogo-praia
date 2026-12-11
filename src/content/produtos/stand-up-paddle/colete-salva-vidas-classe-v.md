@@ -5,8 +5,11 @@ categoria: "Segurança"
 preco: 219 # ESTIMADO: sem preço de referência encontrado
 resumo: "Colete homologado para esportes a remo, com regulagem lateral."
 destaque: false
-fotos:
-  - ../../../assets/produtos/colete.svg # ilustração gerada; troque por foto real quando tiver
+fotos: # ilustrações geradas para o projeto
+  - ../../../assets/produtos/colete.svg
+  - ../../../assets/produtos/colete-2.svg
+  - ../../../assets/produtos/colete-3.svg
+  - ../../../assets/produtos/colete-4.svg
 caracteristicas:
   - "Homologado"
   - "Tamanhos P ao GG"
